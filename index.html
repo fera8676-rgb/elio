@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elio · Oficinas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#e9eef3;--panel:#fff;--ink:#17243a;--mute:#5d6b80;--wall:#17243a;--est:#2f6fed;--dia:#c2417b;--dis:#e08a12;--jar:#2f8f6f;--line:#cdd6e0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a28;--panel:#1b2638;--ink:#e8eef7;--mute:#9aa8bd;--wall:#8fa3c2;--est:#6b9bff;--dia:#ee7bab;--dis:#f2ad4a;--jar:#58c6a0;--line:#2c3a52}}
+:root[data-theme="dark"]{--bg:#121a28;--panel:#1b2638;--ink:#e8eef7;--mute:#9aa8bd;--wall:#8fa3c2;--est:#6b9bff;--dia:#ee7bab;--dis:#f2ad4a;--jar:#58c6a0;--line:#2c3a52}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.3rem;margin:0 0 10px;font-weight:800}
+p{margin:0 0 8px}.mute{color:var(--mute);font-size:.92rem}
+.lobby{display:flex;gap:8px;margin:16px 0 8px}
+input,textarea,select,button{font:inherit;color:inherit}
+input,textarea{width:100%;padding:10px 12px;border:2px solid var(--wall);border-radius:6px;background:var(--panel)}
+textarea{min-height:90px;resize:vertical}
+button{cursor:pointer;border:2px solid var(--wall);background:var(--panel);border-radius:6px;padding:9px 14px;font-weight:600}
+button.go{background:var(--wall);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--est);outline-offset:2px}
+#elio-say{min-height:24px;margin-bottom:16px;font-weight:600}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:4px solid var(--wall);border-radius:4px;margin-bottom:12px;background:var(--panel)}
+.room{position:relative;text-align:left;border:0;border-radius:0;padding:18px 14px 16px;border-right:4px solid var(--wall);background:var(--panel);min-height:130px;display:block;width:100%}
+.room:last-child{border-right:0}
+.room .tag{display:block;width:34px;height:6px;border-radius:3px;margin-bottom:10px}
+.room b{display:block;font-size:1.15rem}
+.room span.d{display:block;font-weight:400;color:var(--mute);font-size:.88rem;margin-top:4px}
+.room[aria-pressed=true]{box-shadow:inset 0 -8px 0 var(--c)}
+.door{position:absolute;bottom:-4px;left:50%;width:36px;height:8px;margin-left:-18px;background:var(--panel);z-index:1}
+.jar{display:flex;gap:12px;align-items:center;border:4px solid var(--wall);border-top:0;border-radius:0 0 4px 4px;background:var(--panel);padding:10px 14px;margin:-12px 0 20px;font-size:.92rem}
+.jar i{width:12px;height:12px;border-radius:50%;background:var(--jar);flex:none}
+.panel{background:var(--panel);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:6px;padding:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.row>input{flex:1 1 150px;width:auto}
+ul{list-style:none;margin:8px 0;padding:0}
+li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+li small{color:var(--mute)}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.sw button{height:90px;border-radius:6px;display:flex;align-items:flex-end;padding:6px;font-size:.8rem;font-weight:600;border:2px solid var(--wall);text-align:left}
+.moods button{font-size:1.5rem;padding:6px 12px}.moods button[aria-pressed=true]{background:var(--dia)}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.78rem;color:#fff;font-weight:600}
+.chat{margin-top:16px;border-top:2px solid var(--line);padding-top:12px}.msg{padding:8px 10px;border-radius:6px;margin:6px 0;white-space:pre-wrap}.msg.u{background:var(--bg)}.msg.a{border-left:4px solid var(--c)}
+.hide{display:none}
+@media (max-width:640px){.plan{grid-template-columns:1fr}.room{border-right:0;border-bottom:4px solid var(--wall);min-height:0}.room:last-child{border-bottom:0}.sw{grid-template-columns:repeat(5,1fr)}.sw button{height:70px;font-size:.7rem}}
+@media (prefers-reduced-motion:no-preference){.panel{animation:open .25s ease-out}@keyframes open{from{opacity:.4;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<main>
+<h1>Elio</h1>
+<p class="mute">Cuéntale qué necesitas. Elio lo manda a la oficina correcta y Jarvins lo anota.</p>
+<div class="lobby">
+<input id="q" aria-label="Pedido para Elio" placeholder="Ej.: tengo examen de química el viernes">
+<button class="go" id="send">Enviar a Elio</button>
+</div>
+<div id="elio-say" aria-live="polite"></div>
+
+<div class="plan" id="plan">
+<button class="room" data-r="estudio" style="--c:var(--est)" aria-pressed="false"><span class="tag" style="background:var(--est)"></span><b>Oficina de Estudio</b><span class="d">Materias, exámenes y plan semanal</span><span class="door"></span></button>
+<button class="room" data-r="diario" style="--c:var(--dia)" aria-pressed="false"><span class="tag" style="background:var(--dia)"></span><b>Oficina del Diario</b><span class="d">Entradas, ánimo y resumen de la semana</span><span class="door"></span></button>
+<button class="room" data-r="diseno" style="--c:var(--dis)" aria-pressed="false"><span class="tag" style="background:var(--dis)"></span><b>Oficina de Diseño</b><span class="d">Paletas, tipografías y referencias</span><span class="door"></span></button>
+</div>
+<button class="jar" id="jarbtn" aria-pressed="false" style="width:100%;text-align:left;--c:var(--jar)"><i></i><span><b>Escritorio de Jarvins</b> · <span id="jarcount">0 pendientes</span></span></button>
+
+<section id="estudio" class="panel hide" style="--c:var(--est)">
+<h2>Oficina de Estudio</h2>
+<div class="row"><input id="sn" placeholder="Materia"><input id="sd" type="date" aria-label="Fecha de examen"><button id="sadd">Agregar materia</button></div>
+<p id="today" class="mute"></p>
+<ul id="slist"></ul>
+<div class="chat" data-agent="estudio"></div>
+</section>
+
+<section id="diario" class="panel hide" style="--c:var(--dia)">
+<h2>Oficina del Diario</h2>
+<p id="dprompt"></p>
+<div class="moods row" id="moods" role="group" aria-label="Ánimo de hoy"></div>
+<textarea id="dtext" aria-label="Entrada del diario" placeholder="Escribe aquí tu entrada de hoy"></textarea>
+<div class="row"><button id="dadd" class="go">Guardar entrada</button><button id="dnew">Otra pregunta</button></div>
+<p id="dsum" class="mute"></p>
+<ul id="dlist"></ul>
+<div class="chat" data-agent="diario"></div>
+</section>
+
+<section id="diseno" class="panel hide" style="--c:var(--dis)">
+<h2>Oficina de Diseño</h2>
+<div class="row"><button id="pnew" class="go">Nueva paleta</button><input id="phue" type="range" min="0" max="359" aria-label="Tono base" style="max-width:260px;padding:0"></div>
+<div class="sw" id="sw"></div>
+<p id="pfont"></p>
+<p class="mute">Toca un color para copiar su código.</p>
+<h2 style="margin-top:14px">Referencias</h2>
+<div class="row"><input id="rn" placeholder="Pega una idea, link o nota"><button id="radd">Guardar</button></div>
+<ul id="rlist"></ul>
+<div class="chat" data-agent="diseno"></div>
+</section>
+
+<section id="jarvins" class="panel hide" style="--c:var(--jar)">
+<h2>Escritorio de Jarvins</h2>
+<div class="row"><input id="tn" placeholder="Nuevo pendiente"><button id="tadd">Agregar</button></div>
+<ul id="tlist"></ul>
+<div class="chat" data-agent="jarvins"></div>
+</section>
+</main>
+<script>
+var $=function(s){return document.querySelector(s)};
+var S={subj:[],ent:[],task:[],refs:[],hue:215,mood:null,pi:0};
+try{var raw=localStorage.getItem('elio-v1');if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem('elio-v1',JSON.stringify(S))}catch(e){}}
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+var COL={estudio:'var(--est)',diario:'var(--dia)',diseno:'var(--dis)',jarvins:'var(--jar)'};
+var NAME={estudio:'Estudio',diario:'Diario',diseno:'Diseño',jarvins:'Jarvins'};
+function open(r){
+ ['estudio','diario','diseno','jarvins'].forEach(function(k){$('#'+k).classList.toggle('hide',k!==r)});
+ document.querySelectorAll('.room').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.r===r)});
+ $('#jarbtn').setAttribute('aria-pressed',r==='jarvins');
+ $('#'+r).scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.querySelectorAll('.room').forEach(function(b){b.onclick=function(){open(b.dataset.r)}});
+$('#jarbtn').onclick=function(){open('jarvins')};
+
+/* Elio: reparte pedidos */
+var KEYS={estudio:/examen|estudi|materia|parcial|repas|resumen|flashcard|tarea|entrega|clase/i,diario:/diario|me sent|ánimo|animo|hoy fue|escribir mi|emocion|reflexi/i,diseno:/dise|logo|color|paleta|póster|poster|tipograf|app|web|flyer|maqueta/i};
+function route(t){for(var k in KEYS){if(KEYS[k].test(t))return k}return null}
+function elio(){
+ var t=$('#q').value.trim();if(!t)return;
+ var r=route(t),say=$('#elio-say');
+ if(!r){say.textContent='No estoy seguro a qué oficina va. Elige una abajo y Jarvins lo anota igual.';S.task.push({t:t,o:'jarvins',d:0})}
+ else{say.textContent='Lo mando a la Oficina de '+NAME[r]+'. Jarvins ya lo anotó.';S.task.push({t:t,o:r,d:0});open(r);
+  if(r==='estudio')$('#sn').value=t.length<40?t:'';
+  if(r==='diario')$('#dtext').value='';ask(r,t);}
+ $('#q').value='';save();drawTasks();
+}
+$('#send').onclick=elio;$('#q').onkeydown=function(e){if(e.key==='Enter')elio()};
+
+/* Jarvins */
+function drawTasks(){
+ var open_=S.task.filter(function(x){return!x.d}).length;
+ $('#jarcount').textContent=open_+(open_===1?' pendiente':' pendientes');
+ $('#tlist').innerHTML=S.task.length?S.task.map(function(x,i){return '<li><label><input type="checkbox" data-i="'+i+'" '+(x.d?'checked':'')+' style="width:auto"> '+(x.d?'<s>'+esc(x.t)+'</s>':esc(x.t))+'</label><span class="pill" style="background:'+COL[x.o]+'">'+NAME[x.o]+'</span></li>'}).join(''):'<li class="mute">Sin pendientes. Pídele algo a Elio.</li>';
+ document.querySelectorAll('#tlist input').forEach(function(c){c.onchange=function(){S.task[c.dataset.i].d=c.checked?1:0;save();drawTasks()}});
+}
+$('#tadd').onclick=function(){var v=$('#tn').value.trim();if(!v)return;S.task.push({t:v,o:'jarvins',d:0});$('#tn').value='';save();drawTasks()};
+
+/* Estudio */
+function days(d){var a=new Date(d+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)}
+function drawStudy(){
+ var L=S.subj.slice().sort(function(a,b){return a.d<b.d?-1:1});
+ var next=L.filter(function(x){return days(x.d)>=0})[0];
+ $('#today').textContent=next?'Hoy toca priorizar '+next.n+' ('+(days(next.d)===0?'es hoy':'faltan '+days(next.d)+' días')+').':'Agrega una materia con su fecha de examen para armar el plan.';
+ $('#slist').innerHTML=L.map(function(x){var n=days(x.d),h=n<0?'Ya pasó':n<=3?'Repaso intensivo: 2 sesiones por día':n<=7?'1 sesión diaria + quiz al final':'2 a 3 sesiones por semana';return '<li><span><b>'+esc(x.n)+'</b><br><small>'+x.d+' · '+h+'</small></span><button data-n="'+esc(x.n)+'" aria-label="Quitar '+esc(x.n)+'">Quitar</button></li>'}).join('');
+ document.querySelectorAll('#slist button').forEach(function(b){b.onclick=function(){S.subj=S.subj.filter(function(x){return x.n!==b.dataset.n});save();drawStudy()}});
+}
+$('#sadd').onclick=function(){var n=$('#sn').value.trim(),d=$('#sd').value;if(!n||!d)return;S.subj.push({n:n,d:d});$('#sn').value='';save();drawStudy()};
+
+/* Diario */
+var Q=['¿Qué fue lo mejor de hoy?','¿Qué te costó más hoy y por qué?','¿Qué aprendiste que no sabías ayer?','¿Qué te gustaría repetir mañana?','¿Quién te hizo bien hoy?'];
+var MO=['😞','😐','🙂','😄'];
+function drawDiary(){
+ $('#dprompt').textContent=Q[S.pi%Q.length];
+ $('#moods').innerHTML=MO.map(function(m,i){return '<button aria-label="Ánimo '+(i+1)+' de 4" aria-pressed="'+(S.mood===i)+'" data-m="'+i+'">'+m+'</button>'}).join('');
+ document.querySelectorAll('#moods button').forEach(function(b){b.onclick=function(){S.mood=+b.dataset.m;drawDiary()}});
+ var wk=S.ent.filter(function(e){return Date.now()-e.t<6048e5&&e.m!=null});
+ $('#dsum').textContent=wk.length?'Esta semana: '+wk.length+' entradas, ánimo promedio '+(wk.reduce(function(a,e){return a+e.m+1},0)/wk.length).toFixed(1)+' de 4.':'Aún no hay entradas esta semana.';
+ $('#dlist').innerHTML=S.ent.slice(-5).reverse().map(function(e){return '<li><span>'+(e.m!=null?MO[e.m]+' ':'')+esc(e.x)+'<br><small>'+new Date(e.t).toLocaleDateString('es')+'</small></span></li>'}).join('');
+}
+$('#dadd').onclick=function(){var x=$('#dtext').value.trim();if(!x)return;S.ent.push({x:x,m:S.mood,t:Date.now()});S.mood=null;$('#dtext').value='';save();drawDiary()};
+$('#dnew').onclick=function(){S.pi++;drawDiary()};
+
+/* Diseño */
+function hex(h,s,l){h=((h%360)+360)%360;s/=100;l/=100;var a=s*Math.min(l,1-l),f=function(n){var k=(n+h/30)%12,c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
+var FONTS=[['Bricolage Grotesque','Source Serif 4'],['Fraunces','Inter'],['Space Grotesk','Newsreader'],['DM Serif Display','DM Sans'],['Syne','Libre Franklin']];
+function drawPal(){
+ var h=S.hue,C=[hex(h,65,42),hex(h+30,55,60),hex(h+180,55,52),hex(h+200,35,88),hex(h,25,14)];
+ $('#phue').value=h;
+ $('#sw').innerHTML=C.map(function(c,i){var dark=i===0||i===4||i===2;return '<button data-c="'+c+'" style="background:'+c+';color:'+(dark?'#fff':'#17243a')+'">'+c+'</button>'}).join('');
+ document.querySelectorAll('#sw button').forEach(function(b){b.onclick=function(){try{navigator.clipboard.writeText(b.dataset.c)}catch(e){}b.textContent='Copiado'}});
+ var f=FONTS[Math.floor(h/72)%5];$('#pfont').innerHTML='Tipografías sugeridas: <b>'+f[0]+'</b> para títulos y <b>'+f[1]+'</b> para texto.';
+ save();
+}
+$('#pnew').onclick=function(){S.hue=Math.floor(Math.random()*360);drawPal()};
+$('#phue').oninput=function(){S.hue=+this.value;drawPal()};
+function drawRefs(){
+ $('#rlist').innerHTML=S.refs.map(function(r){return '<li>'+esc(r)+'</li>'}).join('')||'<li class="mute">Guarda aquí ideas y referencias de tus proyectos.</li>';
+}
+$('#radd').onclick=function(){var v=$('#rn').value.trim();if(!v)return;S.refs.push(v);$('#rn').value='';save();drawRefs()};
+
+/* Agentes con IA */
+var H={estudio:[],diario:[],diseno:[],jarvins:[]};
+var AG={estudio:'Eres el agente de la Oficina de Estudio de Elio. Ayudas a organizar materias, armar planes de estudio, resúmenes y quizzes.',diario:'Eres el agente de la Oficina del Diario de Elio. Haces preguntas guiadas con calidez, detectas patrones y no juzgas. Si notas señales de crisis, sugiere hablar con alguien de confianza o un profesional.',diseno:'Eres el agente de la Oficina de Diseño de Elio. Das ideas visuales, paletas, tipografías y críticas concretas.',jarvins:'Eres Jarvins, el asistente de Elio. Das seguimiento a los pendientes entre oficinas y ayudas a priorizar.'};
+function ctx(r){
+ if(r==='estudio')return 'Materias: '+JSON.stringify(S.subj)+'. Hoy: '+new Date().toISOString().slice(0,10);
+ if(r==='diario')return 'Últimas entradas: '+JSON.stringify(S.ent.slice(-5));
+ if(r==='diseno')return 'Tono base de la paleta: '+S.hue+'. Referencias: '+JSON.stringify(S.refs);
+ return 'Pendientes: '+JSON.stringify(S.task);
+}
+async function ask(r,text){
+ var log=document.querySelector('.chat[data-agent="'+r+'"] .log');
+ var u=document.createElement('div');u.className='msg u';u.textContent=text;log.appendChild(u);
+ var a=document.createElement('div');a.className='msg a';a.textContent='Pensando...';log.appendChild(a);
+ H[r].push({role:'user',content:text});
+ try{
+  var sample=window.claude?await window.claude.use('sample'):null;
+  if(!sample){a.textContent='La IA no está disponible en esta vista. Ábrela desde tu cuenta de Claude.';H[r].pop();return}
+  var m=H[r].map(function(x){return{role:x.role,content:x.content}});
+  m[0].content=AG[r]+' Responde en español, breve y práctico. Contexto: '+ctx(r)+'\n\nMensaje: '+m[0].content;
+  var res=await sample(m,{cache:false,onText:function(o){a.textContent=o.text}});
+  a.textContent=res.text;H[r].push({role:'assistant',content:res.text});
+ }catch(e){a.textContent=(e&&e.code==='not_granted')?'Necesito tu permiso para usar la IA.':'No pude responder ahora. Intenta de nuevo en un momento.';H[r].pop();}
+}
+document.querySelectorAll('.chat').forEach(function(c){
+ var r=c.dataset.agent;
+ c.innerHTML='<b>Habla con '+(r==='jarvins'?'Jarvins':'el agente')+'</b><div class="log" aria-live="polite"></div><div class="row"><input aria-label="Mensaje" placeholder="Escribe tu mensaje"><button class="go">Enviar</button></div>';
+ var i=c.querySelector('input'),b=c.querySelector('button');
+ function go(){var v=i.value.trim();if(!v)return;i.value='';ask(r,v)}
+ b.onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};
+});
+
+drawTasks();drawStudy();drawDiary();drawPal();drawRefs();
+</script>
+</body>
+</html>
